@@ -1,3 +1,4 @@
+import { GoogleDriveIntegrationCard } from "@/src/components/GoogleDriveIntegrationCard";
 import { IntegrationBadgeVariant, IntegrationCard } from "@/src/components/IntegrationCard";
 import { useAlert } from "@/src/context/AlertContext";
 import { useTheme } from "@/src/context/ThemeContext";
@@ -379,6 +380,8 @@ export function IntegracoesSection() {
             </Text>
           ) : null}
         </IntegrationCard>
+
+        <GoogleDriveIntegrationCard />
       </View>
     </View>
   );

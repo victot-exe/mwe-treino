@@ -16,6 +16,7 @@ import {
   cancelarNotificacaoDescanso,
   requestNotificationPermissions,
 } from "@/src/services/notificationService";
+import { fazerBackupDriveSeAutoAtivo } from "@/src/services/googleDriveService";
 import { sincronizarSessaoSeAtivo } from "@/src/services/healthConnectService";
 import { ExercicioTreino, Treino } from "@/src/types";
 import { Ionicons } from "@expo/vector-icons";
@@ -479,7 +480,7 @@ export default function TreinarScreen() {
         // Limpa a sessão temporária ativa do SQLite
         await limparSessaoAtiva();
 
-        // Sincronização opcional e não-bloqueante com Android Health Connect
+        // Sincronização opcional e não-bloqueante com Android Health Connect e backup automático no Google Drive
         void sincronizarSessaoSeAtivo({
           id: sessaoId,
           treino_id: treino.id,
@@ -494,6 +495,8 @@ export default function TreinarScreen() {
             sessao_id: sessaoId,
             ...ex,
           })),
+        }).finally(() => {
+          void fazerBackupDriveSeAutoAtivo();
         });
       } catch (error) {
         console.error("Erro ao salvar histórico de treino:", error);
