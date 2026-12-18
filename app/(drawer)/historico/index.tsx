@@ -6,8 +6,7 @@ import {
 } from "@/src/database/historicoRepository";
 import { HistoricoSessao } from "@/src/types";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { useFocusEffect } from "@react-navigation/native";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
@@ -307,7 +306,7 @@ export default function HistoricoScreen() {
                 Total de <Text style={{ color: colors.primary, fontWeight: "bold" }}>{sessoes.length}</Text> {sessoes.length === 1 ? "treino registrado" : "treinos registrados"}
               </Text>
             </View>
-          ) : null
+          ) : undefined
         }
         ListEmptyComponent={
           <View

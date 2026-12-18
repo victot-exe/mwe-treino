@@ -16,8 +16,7 @@ import { AppDispatch } from "@/src/store";
 import { carregarTreinos } from "@/src/store/treinoSlice";
 import { Exercicio, ExercicioTreino, GRUPOS_MUSCULARES, Treino } from "@/src/types";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { useFocusEffect } from "@react-navigation/native";
-import { Link, router, useLocalSearchParams } from "expo-router";
+import { Link, router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -249,7 +248,6 @@ export default function TreinoScreen() {
 
   const carregarTreino = useCallback(async () => {
     if (!id) return;
-    setLoading(true);
     const treinoDb = await getTreinoById(Number(id));
     setTreino(treinoDb);
     if (treinoDb) {
@@ -262,8 +260,27 @@ export default function TreinoScreen() {
   }, [id]);
 
   useEffect(() => {
-    carregarTreino();
-  }, [carregarTreino]);
+    if (!id) return;
+    let ativo = true;
+
+    async function load() {
+      const treinoDb = await getTreinoById(Number(id));
+      const sessao = await obterSessaoAtiva();
+      if (!ativo) return;
+      setTreino(treinoDb);
+      if (treinoDb) {
+        setNomeEditado(treinoDb.nome);
+        setExerciciosEditados(treinoDb.exercicios ? [...treinoDb.exercicios] : []);
+      }
+      setSessaoAtiva(sessao);
+      setLoading(false);
+    }
+
+    load();
+    return () => {
+      ativo = false;
+    };
+  }, [id]);
 
   // Carrega o catálogo caso queira adicionar novos exercícios, inclusive ao retornar de cadastro
   useFocusEffect(

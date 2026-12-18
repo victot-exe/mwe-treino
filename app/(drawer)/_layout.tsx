@@ -5,6 +5,8 @@ import { Text, View } from "react-native";
 
 export default function DrawerLayout() {
   const { colors } = useTheme();
+  const iconColor = (color: unknown) =>
+    typeof color === "string" ? color : undefined;
 
   return (
     <Drawer
@@ -32,7 +34,7 @@ export default function DrawerLayout() {
             </View>
           ),
           drawerIcon: ({ color, size }) => (
-            <Ionicons name="home-outline" size={size || 22} color={color} />
+            <Ionicons name="home-outline" size={size || 22} color={iconColor(color)} />
           ),
         }}
       />
@@ -41,7 +43,7 @@ export default function DrawerLayout() {
         options={{
           title: "Treinos",
           drawerIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="dumbbell" size={size || 22} color={color} />
+            <MaterialCommunityIcons name="dumbbell" size={size || 22} color={iconColor(color)} />
           ),
         }}
       />
@@ -50,7 +52,7 @@ export default function DrawerLayout() {
         options={{
           title: "Exercícios",
           drawerIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="format-list-bulleted" size={size || 22} color={color} />
+            <MaterialCommunityIcons name="format-list-bulleted" size={size || 22} color={iconColor(color)} />
           ),
         }}
       />
@@ -59,7 +61,7 @@ export default function DrawerLayout() {
         options={{
           title: "Histórico",
           drawerIcon: ({ color, size }) => (
-            <Ionicons name="time-outline" size={size || 22} color={color} />
+            <Ionicons name="time-outline" size={size || 22} color={iconColor(color)} />
           ),
         }}
       />
@@ -68,7 +70,7 @@ export default function DrawerLayout() {
         options={{
           title: "Configurações",
           drawerIcon: ({ color, size }) => (
-            <Ionicons name="settings-outline" size={size || 22} color={color} />
+            <Ionicons name="settings-outline" size={size || 22} color={iconColor(color)} />
           ),
         }}
       />
