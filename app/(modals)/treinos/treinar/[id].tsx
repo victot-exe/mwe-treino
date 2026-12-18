@@ -16,6 +16,7 @@ import {
   cancelarNotificacaoDescanso,
   requestNotificationPermissions,
 } from "@/src/services/notificationService";
+import { sincronizarSessaoSeAtivo } from "@/src/services/healthConnectService";
 import { ExercicioTreino, Treino } from "@/src/types";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
@@ -464,7 +465,7 @@ export default function TreinarScreen() {
           };
         });
 
-        await salvarSessaoTreino({
+        const sessaoId = await salvarSessaoTreino({
           treino_id: treino.id,
           nome_treino: treino.nome,
           data_inicio: dataInicio,
@@ -477,6 +478,23 @@ export default function TreinarScreen() {
 
         // Limpa a sessão temporária ativa do SQLite
         await limparSessaoAtiva();
+
+        // Sincronização opcional e não-bloqueante com Android Health Connect
+        void sincronizarSessaoSeAtivo({
+          id: sessaoId,
+          treino_id: treino.id,
+          nome_treino: treino.nome,
+          data_inicio: dataInicio,
+          data_fim: dataFim,
+          duracao_segundos: tempoDecorrido,
+          exercicios_concluidos: concluidos,
+          total_exercicios: treino.exercicios?.length || 0,
+          exercicios: exerciciosParaSalvar.map((ex, idx) => ({
+            id: idx,
+            sessao_id: sessaoId,
+            ...ex,
+          })),
+        });
       } catch (error) {
         console.error("Erro ao salvar histórico de treino:", error);
       }

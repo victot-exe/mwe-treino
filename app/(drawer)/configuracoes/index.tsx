@@ -1,3 +1,4 @@
+import { IntegracoesSection } from "@/src/components/IntegracoesSection";
 import { APP_VERSION } from "@/src/constants/appInfo";
 import { useAlert } from "@/src/context/AlertContext";
 import { ThemeMode, useTheme } from "@/src/context/ThemeContext";
@@ -186,6 +187,9 @@ export default function ConfiguracoesScreen() {
           );
         })}
       </View>
+
+      {/* Seção de Integrações */}
+      <IntegracoesSection />
 
       {/* Seção de Gerenciamento de Dados */}
       <View style={styles.sectionHeader}>

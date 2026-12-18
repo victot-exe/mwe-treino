@@ -56,7 +56,8 @@ async function executeInitDatabase() {
       data_fim TEXT NOT NULL,
       duracao_segundos INTEGER NOT NULL,
       exercicios_concluidos INTEGER NOT NULL,
-      total_exercicios INTEGER NOT NULL
+      total_exercicios INTEGER NOT NULL,
+      health_connect_id TEXT
     );
 
     CREATE TABLE IF NOT EXISTS historico_sessao_exercicios (
@@ -81,6 +82,13 @@ async function executeInitDatabase() {
   // Migração segura para adicionar coluna 'ordem' caso o banco já exista
   try {
     await db.execAsync(`ALTER TABLE exercicio_treino ADD COLUMN ordem INTEGER NOT NULL DEFAULT 0;`);
+  } catch {
+    // Coluna já existente
+  }
+
+  // Migração segura para rastrear sincronização com Android Health Connect
+  try {
+    await db.execAsync(`ALTER TABLE historico_sessoes ADD COLUMN health_connect_id TEXT;`);
   } catch {
     // Coluna já existente
   }

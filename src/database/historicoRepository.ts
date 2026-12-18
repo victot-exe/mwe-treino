@@ -143,3 +143,37 @@ export async function getEvolucaoCargasPorExercicio(
 export async function deleteHistoricoSessao(id: number): Promise<void> {
   await db.runAsync(`DELETE FROM historico_sessoes WHERE id = ?`, [id]);
 }
+
+/**
+ * Marca uma sessão como sincronizada com o Health Connect
+ */
+export async function marcarSessaoSincronizadaHealthConnect(
+  sessaoId: number,
+  healthConnectId: string
+): Promise<void> {
+  await db.runAsync(
+    `UPDATE historico_sessoes SET health_connect_id = ? WHERE id = ?`,
+    [healthConnectId, sessaoId]
+  );
+}
+
+/**
+ * Retorna sessões do histórico que ainda não foram enviadas ao Health Connect
+ */
+export async function getSessoesPendentesHealthConnect(): Promise<HistoricoSessao[]> {
+  const sessoes = await db.getAllAsync<HistoricoSessao>(
+    `SELECT * FROM historico_sessoes WHERE health_connect_id IS NULL OR health_connect_id = '' ORDER BY id ASC`
+  );
+
+  const sessoesCompletas: HistoricoSessao[] = [];
+
+  for (const sessao of sessoes) {
+    const exercicios = await db.getAllAsync<HistoricoSessaoExercicio>(
+      `SELECT * FROM historico_sessao_exercicios WHERE sessao_id = ? ORDER BY id ASC`,
+      [sessao.id]
+    );
+    sessoesCompletas.push({ ...sessao, exercicios });
+  }
+
+  return sessoesCompletas;
+}

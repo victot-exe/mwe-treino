@@ -54,6 +54,7 @@ export interface HistoricoSessao {
     duracao_segundos: number;
     exercicios_concluidos: number;
     total_exercicios: number;
+    health_connect_id?: string | null;
     exercicios?: HistoricoSessaoExercicio[];
 }
 

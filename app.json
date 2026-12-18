@@ -22,7 +22,8 @@
       "permissions": [
         "POST_NOTIFICATIONS",
         "SCHEDULE_EXACT_ALARM",
-        "USE_EXACT_ALARM"
+        "USE_EXACT_ALARM",
+        "android.permission.health.WRITE_EXERCISE"
       ],
       "predictiveBackGestureEnabled": false
     },
@@ -46,7 +47,16 @@
       ],
       "expo-sqlite",
       "expo-web-browser",
-      "expo-font"
+      "expo-font",
+      "react-native-health-connect",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
