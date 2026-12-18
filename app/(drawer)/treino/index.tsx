@@ -9,8 +9,7 @@ import { AppDispatch, RootState } from "@/src/store";
 import { carregarTreinos, removerTreino } from "@/src/store/treinoSlice";
 import { Treino } from "@/src/types";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { useFocusEffect } from "@react-navigation/native";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import {
   ActivityIndicator,

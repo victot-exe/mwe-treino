@@ -9,7 +9,7 @@ import {
 } from "@/src/store/exercicioSlice";
 import { Exercicio, GRUPOS_MUSCULARES, GrupoMuscular } from "@/src/types";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,

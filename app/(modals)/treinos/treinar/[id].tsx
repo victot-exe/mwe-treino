@@ -19,7 +19,7 @@ import {
 import { ExercicioTreino, Treino } from "@/src/types";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { ComponentRef, useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   AppState,
@@ -186,7 +186,7 @@ export default function TreinarScreen() {
   const [progresso, setProgresso] = useState<{ [key: number]: ProgressoExercicio }>({});
 
   // Cronômetro total do treino baseado em Timestamp (imune a segundo plano)
-  const inicioTreinoTimestampRef = useRef<number>(Date.now());
+  const inicioTreinoTimestampRef = useRef<number>(0);
   const [tempoDecorrido, setTempoDecorrido] = useState(0);
 
   // Estado do Descanso baseado em Timestamp
@@ -207,7 +207,7 @@ export default function TreinarScreen() {
   // Modal de Edição Manual de Carga
   const [modalEditarCarga, setModalEditarCarga] = useState(false);
   const [inputCargaTexto, setInputCargaTexto] = useState("");
-  const inputCargaRef = useRef<TextInput | null>(null);
+  const inputCargaRef = useRef<ComponentRef<typeof TextInput> | null>(null);
 
   useEffect(() => {
     if (modalEditarCarga) {
@@ -221,7 +221,7 @@ export default function TreinarScreen() {
   // Modal de Edição Manual de Repetições
   const [modalEditarReps, setModalEditarReps] = useState(false);
   const [inputRepsTexto, setInputRepsTexto] = useState("");
-  const inputRepsRef = useRef<TextInput | null>(null);
+  const inputRepsRef = useRef<ComponentRef<typeof TextInput> | null>(null);
 
   useEffect(() => {
     if (modalEditarReps) {
@@ -233,70 +233,81 @@ export default function TreinarScreen() {
   }, [modalEditarReps]);
 
   // Carrega treino, solicita permissões e inicializa ou restaura progresso
-  const inicializarTreino = useCallback(async () => {
+  useEffect(() => {
     if (!id) return;
-    setLoading(true);
+    let ativo = true;
 
-    await requestNotificationPermissions();
+    async function inicializarTreino() {
+      await requestNotificationPermissions();
 
-    const treinoDb = await getTreinoById(Number(id));
-    setTreino(treinoDb);
+      const treinoDb = await getTreinoById(Number(id));
+      if (!ativo) return;
+      setTreino(treinoDb);
 
-    if (treinoDb && treinoDb.exercicios && treinoDb.exercicios.length > 0) {
-      const treinoIdNum = Number(id);
-      const sessaoSalva = await obterSessaoAtiva();
+      if (treinoDb && treinoDb.exercicios && treinoDb.exercicios.length > 0) {
+        const treinoIdNum = Number(id);
+        const sessaoSalva = await obterSessaoAtiva();
+        if (!ativo) return;
 
-      if (
-        sessaoSalva &&
-        sessaoSalva.treinoId === treinoIdNum &&
-        sessaoSalva.progresso &&
-        Object.keys(sessaoSalva.progresso).length > 0
-      ) {
-        // Restaura progresso salvo da sessão ativa
-        setProgresso(sessaoSalva.progresso);
-        const idx =
-          sessaoSalva.exercicioAtivoIndex >= 0 &&
-          sessaoSalva.exercicioAtivoIndex < treinoDb.exercicios.length
-            ? sessaoSalva.exercicioAtivoIndex
-            : 0;
-        setExercicioAtivoIndex(idx);
-        inicioTreinoTimestampRef.current =
-          sessaoSalva.inicioTreinoTimestamp || Date.now();
-        const decorridoInicial = Math.floor(
-          (Date.now() - inicioTreinoTimestampRef.current) / 1000
-        );
-        setTempoDecorrido(Math.max(0, decorridoInicial));
-      } else {
-        // Inicializa nova sessão
-        const mapaInicial: { [key: number]: ProgressoExercicio } = {};
-        treinoDb.exercicios.forEach((ex) => {
-          mapaInicial[ex.exercicio_id] = {
-            serieAtual: 1,
-            totalSeries: ex.series || 4,
-            concluido: false,
-            carga: ex.carga || 0,
-            repeticoes: ex.repeticoes || 10,
-          };
-        });
-        setProgresso(mapaInicial);
-        setExercicioAtivoIndex(0);
-        inicioTreinoTimestampRef.current = Date.now();
-        setTempoDecorrido(0);
+        if (
+          sessaoSalva &&
+          sessaoSalva.treinoId === treinoIdNum &&
+          sessaoSalva.progresso &&
+          Object.keys(sessaoSalva.progresso).length > 0
+        ) {
+          // Restaura progresso salvo da sessão ativa
+          setProgresso(sessaoSalva.progresso);
+          const idx =
+            sessaoSalva.exercicioAtivoIndex >= 0 &&
+            sessaoSalva.exercicioAtivoIndex < treinoDb.exercicios.length
+              ? sessaoSalva.exercicioAtivoIndex
+              : 0;
+          setExercicioAtivoIndex(idx);
+          inicioTreinoTimestampRef.current =
+            sessaoSalva.inicioTreinoTimestamp || Date.now();
+          const decorridoInicial = Math.floor(
+            (Date.now() - inicioTreinoTimestampRef.current) / 1000
+          );
+          setTempoDecorrido(Math.max(0, decorridoInicial));
+        } else {
+          // Inicializa nova sessão
+          const mapaInicial: { [key: number]: ProgressoExercicio } = {};
+          treinoDb.exercicios.forEach((ex) => {
+            mapaInicial[ex.exercicio_id] = {
+              serieAtual: 1,
+              totalSeries: ex.series || 4,
+              concluido: false,
+              carga: ex.carga || 0,
+              repeticoes: ex.repeticoes || 10,
+            };
+          });
+          setProgresso(mapaInicial);
+          setExercicioAtivoIndex(0);
+          inicioTreinoTimestampRef.current = Date.now();
+          setTempoDecorrido(0);
 
-        // Salva estado inicial ativo no SQLite
-        await salvarSessaoAtiva({
-          treinoId: treinoIdNum,
-          nomeTreino: treinoDb.nome,
-          exercicioAtivoIndex: 0,
-          inicioTreinoTimestamp: inicioTreinoTimestampRef.current,
-          tempoDecorridoSegundos: 0,
-          progresso: mapaInicial,
-          ultimaAtualizacao: Date.now(),
-        });
+          // Salva estado inicial ativo no SQLite
+          await salvarSessaoAtiva({
+            treinoId: treinoIdNum,
+            nomeTreino: treinoDb.nome,
+            exercicioAtivoIndex: 0,
+            inicioTreinoTimestamp: inicioTreinoTimestampRef.current,
+            tempoDecorridoSegundos: 0,
+            progresso: mapaInicial,
+            ultimaAtualizacao: Date.now(),
+          });
+        }
+      }
+
+      if (ativo) {
+        setLoading(false);
       }
     }
 
-    setLoading(false);
+    inicializarTreino();
+    return () => {
+      ativo = false;
+    };
   }, [id]);
 
   // Salva snapshot do treino temporário no SQLite
@@ -319,10 +330,6 @@ export default function TreinarScreen() {
     },
     [treino, id, exercicioAtivoIndex, tempoDecorrido]
   );
-
-  useEffect(() => {
-    inicializarTreino();
-  }, [inicializarTreino]);
 
   // Função central que atualiza os tempos com precisão matemática via Timestamp
   const sincronizarCronometros = useCallback(() => {

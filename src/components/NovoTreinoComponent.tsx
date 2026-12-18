@@ -4,8 +4,7 @@ import { carregarExercicios, removerExercicio } from "@/src/store/exercicioSlice
 import { adicionarTreino } from "@/src/store/treinoSlice";
 import { Exercicio, ExercicioConfigItem, GRUPOS_MUSCULARES } from "@/src/types";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { useFocusEffect } from "@react-navigation/native";
-import { Link, router } from "expo-router";
+import { Link, router, useFocusEffect } from "expo-router";
 import React, { useCallback, useState } from "react";
 import {
   ActivityIndicator,

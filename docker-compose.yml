@@ -5,14 +5,23 @@ services:
       dockerfile: Dockerfile
     image: mwe-android-builder
     container_name: mwe-apk-builder
+    environment:
+      - CI=1
+      - EXPO_NO_TELEMETRY=1
+      - GRADLE_OPTS=-Djava.net.preferIPv4Stack=true
     volumes:
       - .:/app
+      - gradle-cache:/root/.gradle
     command: >
       bash -c "
+        set -e
         npm install &&
         npx expo prebuild --platform android --clean &&
         cd android &&
-        ./gradlew assembleRelease &&
+        ./gradlew assembleRelease --no-daemon &&
         cp app/build/outputs/apk/release/app-release.apk /app/mwe-treino.apk &&
         echo '🎉 APK GERADO COM SUCESSO: mwe-treino.apk'
       "
+
+volumes:
+  gradle-cache:
