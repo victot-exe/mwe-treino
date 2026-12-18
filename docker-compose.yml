@@ -12,16 +12,23 @@ services:
     volumes:
       - .:/app
       - gradle-cache:/root/.gradle
-    command: >
-      bash -c "
+    command: |
+      bash -c '
         set -e
+        OWNER=$$(stat -c "%u:%g" /app)
+        fix_perms() {
+          chown "$$OWNER" /app/mwe-treino.apk /app/package-lock.json 2>/dev/null || true
+          [ -d /app/android ] && chown -R "$$OWNER" /app/android 2>/dev/null || true
+          [ -d /app/node_modules ] && find /app/node_modules -user 0 -exec chown "$$OWNER" {} + 2>/dev/null || true
+        }
+        trap fix_perms EXIT
         npm install &&
         npx expo prebuild --platform android --clean &&
         cd android &&
         ./gradlew assembleRelease --no-daemon &&
         cp app/build/outputs/apk/release/app-release.apk /app/mwe-treino.apk &&
-        echo '🎉 APK GERADO COM SUCESSO: mwe-treino.apk'
-      "
+        echo "🎉 APK GERADO COM SUCESSO: mwe-treino.apk"
+      '
 
 volumes:
   gradle-cache:

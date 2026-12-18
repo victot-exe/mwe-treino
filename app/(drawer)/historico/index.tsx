@@ -191,6 +191,24 @@ export default function HistoricoScreen() {
               {concluidos}/{totalExercicios} feitos
             </Text>
           </View>
+
+          {!!item.health_connect_id && (
+            <View
+              style={[
+                styles.badge,
+                { backgroundColor: colors.successLight, borderColor: colors.cardBorder },
+              ]}
+            >
+              <MaterialCommunityIcons
+                name="heart-pulse"
+                size={13}
+                color={colors.success}
+              />
+              <Text style={[styles.badgeText, { color: colors.success }]}>
+                Health Connect
+              </Text>
+            </View>
+          )}
         </View>
 
         {/* Botão de Expansão */}
@@ -403,6 +421,7 @@ const styles = StyleSheet.create({
   },
   badgesRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 8,
     marginBottom: 12,
   },

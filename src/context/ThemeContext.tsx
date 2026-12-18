@@ -27,32 +27,48 @@ interface ThemeContextData {
   isDark: boolean;
   colors: ThemeColors;
   setThemeMode: (mode: ThemeMode) => Promise<void>;
+  reloadTheme: () => Promise<void>;
 }
 
 const ThemeContext = createContext<ThemeContextData>({} as ThemeContextData);
+
+function isValidThemeMode(value: string): value is ThemeMode {
+  return (
+    value === "dark" ||
+    value === "dark_orange" ||
+    value === "dark_emerald" ||
+    value === "dark_volt" ||
+    value === "dark_blue" ||
+    value === "dark_violet" ||
+    value === "light" ||
+    value === "auto"
+  );
+}
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const systemColorScheme = useColorScheme();
   const [themeMode, setThemeModeState] = useState<ThemeMode>("dark_orange"); // Padrão: Energy Sunset
 
+  const reloadTheme = useCallback(async () => {
+    const salvo = await getConfiguracao("app_theme_mode", "dark_orange");
+    if (isValidThemeMode(salvo)) {
+      setThemeModeState(salvo);
+    }
+  }, []);
+
   // Carrega a preferência salva no banco SQLite
   useEffect(() => {
+    let active = true;
     async function carregarTemaSalvo() {
-      const salvo = (await getConfiguracao("app_theme_mode", "dark_orange")) as ThemeMode;
-      if (
-        salvo === "dark" ||
-        salvo === "dark_orange" ||
-        salvo === "dark_emerald" ||
-        salvo === "dark_volt" ||
-        salvo === "dark_blue" ||
-        salvo === "dark_violet" ||
-        salvo === "light" ||
-        salvo === "auto"
-      ) {
+      const salvo = await getConfiguracao("app_theme_mode", "dark_orange");
+      if (active && isValidThemeMode(salvo)) {
         setThemeModeState(salvo);
       }
     }
-    carregarTemaSalvo();
+    void carregarTemaSalvo();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const setThemeMode = useCallback(async (mode: ThemeMode) => {
@@ -86,6 +102,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         isDark,
         colors,
         setThemeMode,
+        reloadTheme,
       }}
     >
       {children}

@@ -22,7 +22,8 @@
       "permissions": [
         "POST_NOTIFICATIONS",
         "SCHEDULE_EXACT_ALARM",
-        "USE_EXACT_ALARM"
+        "USE_EXACT_ALARM",
+        "android.permission.health.WRITE_EXERCISE"
       ],
       "predictiveBackGestureEnabled": false
     },
@@ -46,7 +47,22 @@
       ],
       "expo-sqlite",
       "expo-web-browser",
-      "expo-font"
+      "expo-font",
+      "react-native-health-connect",
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.422868093808-4joj8iv02mhe5gidf47t9mptu5vl1olb"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
